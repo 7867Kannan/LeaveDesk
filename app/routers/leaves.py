@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status as http_status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import User, LeaveRequest
+from app.models import User, LeaveRequest, WFHRequest
 from app.schemas import LeaveCreate, LeaveResponse
 from app.dependencies import get_current_user
 
@@ -46,6 +46,26 @@ def check_leave_overlap(
     leave_data: LeaveCreate
 ):
 
+    # Check whether an active WFH request overlaps this date.
+    # Only FULL_DAY leave conflicts with WFH.
+
+    if leave_data.duration_type == "FULL_DAY":
+
+        existing_wfh = db.query(WFHRequest).filter(
+            WFHRequest.user_id == user_id,
+            WFHRequest.status.in_(ACTIVE_STATUSES),
+            WFHRequest.start_date <= leave_data.date,
+            WFHRequest.end_date >= leave_data.date
+        ).first()
+
+        if existing_wfh:
+            raise HTTPException(
+                status_code=http_status.HTTP_409_CONFLICT,
+                detail="Full-day leave cannot overlap with an active WFH request"
+            )
+
+    # Check existing active leave requests.
+
     existing_requests = db.query(LeaveRequest).filter(
         LeaveRequest.user_id == user_id,
         LeaveRequest.date == leave_data.date,
@@ -54,7 +74,7 @@ def check_leave_overlap(
 
     for existing in existing_requests:
 
-        # FULL_DAY conflicts with every other active request
+        # FULL_DAY conflicts with every other active request.
         if (
             existing.duration_type == "FULL_DAY"
             or leave_data.duration_type == "FULL_DAY"
@@ -64,7 +84,7 @@ def check_leave_overlap(
                 detail="A full-day leave conflicts with this date"
             )
 
-        # Opposite HALF_DAY requests are allowed
+        # Opposite HALF_DAY requests are allowed.
         if (
             existing.duration_type == "HALF_DAY"
             and leave_data.duration_type == "HALF_DAY"
@@ -72,7 +92,7 @@ def check_leave_overlap(
         ):
             continue
 
-        # Other combinations are treated as conflicts
+        # Other combinations are treated as conflicts.
         raise HTTPException(
             status_code=http_status.HTTP_409_CONFLICT,
             detail="An active leave request already exists for this date"
@@ -134,7 +154,7 @@ def get_my_leaves(
     db: Session = Depends(get_db)
 ):
 
-    # Validate date range
+    # Validate date range.
     if from_date and to_date and from_date > to_date:
         raise HTTPException(
             status_code=http_status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -145,19 +165,19 @@ def get_my_leaves(
         LeaveRequest.user_id == current_user.id
     )
 
-    # Filter by request status
+    # Filter by request status.
     if status:
         query = query.filter(
             LeaveRequest.status == status.upper()
         )
 
-    # Filter by starting date
+    # Filter by starting date.
     if from_date:
         query = query.filter(
             LeaveRequest.date >= from_date
         )
 
-    # Filter by ending date
+    # Filter by ending date.
     if to_date:
         query = query.filter(
             LeaveRequest.date <= to_date
@@ -184,14 +204,14 @@ def cancel_leave(
         LeaveRequest.user_id == current_user.id
     ).first()
 
-    # Request does not belong to this user
+    # Request does not belong to this user.
     if leave is None:
         raise HTTPException(
             status_code=http_status.HTTP_404_NOT_FOUND,
             detail="Leave request not found"
         )
 
-    # Only pending requests can be cancelled
+    # Only pending requests can be cancelled.
     if leave.status != "PENDING":
         raise HTTPException(
             status_code=http_status.HTTP_409_CONFLICT,

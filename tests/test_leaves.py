@@ -249,3 +249,41 @@ def test_invalid_date_range_returns_422(client, db_session):
     assert response.json()["detail"] == (
         "from_date cannot be later than to_date"
     )
+def test_full_day_leave_cannot_overlap_existing_wfh(client, db_session):
+    create_employee(db_session)
+    token = get_employee_token(client)
+
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Step 1: Create a WFH request.
+    wfh_response = client.post(
+        "/wfh",
+        headers=headers,
+        json={
+            "start_date": "2026-12-14",
+            "end_date": "2026-12-15",
+            "reason": "Personal work",
+        },
+    )
+
+    assert wfh_response.status_code == 201
+    assert wfh_response.json()["status"] == "PENDING"
+
+    # Step 2: Attempt FULL_DAY leave on an overlapping date.
+    leave_response = client.post(
+        "/leaves",
+        headers=headers,
+        json={
+            "date": "2026-12-15",
+            "leave_type": "CASUAL",
+            "duration_type": "FULL_DAY",
+            "reason": "Personal work",
+        },
+    )
+
+    # Step 3: Verify that the request is rejected.
+    assert leave_response.status_code == 409
+
+    assert leave_response.json()["detail"] == (
+        "Full-day leave cannot overlap with an active WFH request"
+    )

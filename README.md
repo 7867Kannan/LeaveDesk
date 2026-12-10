@@ -16,7 +16,7 @@ The application also provides JWT-based authentication, role-based access contro
 - Leave request creation and cancellation.
 - Work From Home request creation and cancellation.
 - Manager approval and rejection workflow.
-- Leave and WFH overlap validation.
+- Leave and WFH overlap validation in both directions.
 - Six-month leave and WFH CSV reporting.
 - Database connectivity health check.
 - Automated API testing using Pytest.
@@ -262,16 +262,16 @@ All endpoints are organized into separate routers based on their responsibilitie
 
 | Method | Endpoint | Description | Authentication |
 |---|---|---|---|
-| POST | `/leaves` | Creates a leave request | Employee |
-| GET | `/leaves/me` | Retrieves the authenticated employee's leave requests | Employee |
+| POST | `/leaves` | Creates a leave request | Any authenticated user |
+| GET | `/leaves/me` | Retrieves the authenticated user's leave requests | Any authenticated user |
 | POST | `/leaves/{leave_id}/cancel` | Cancels an eligible pending leave request | Request owner |
 
 ### 7.4 Work From Home Management
 
 | Method | Endpoint | Description | Authentication |
 |---|---|---|---|
-| POST | `/wfh` | Creates a WFH request | Employee |
-| GET | `/wfh/me` | Retrieves the authenticated employee's WFH requests | Employee |
+| POST | `/wfh` | Creates a WFH request | Any authenticated user |
+| GET | `/wfh/me` | Retrieves the authenticated user's WFH requests | Any authenticated user |
 | POST | `/wfh/{wfh_id}/cancel` | Cancels an eligible pending WFH request | Request owner |
 
 ### 7.5 Manager Operations
@@ -306,6 +306,7 @@ The following rules and assumptions are implemented to maintain consistency, dat
 - Public user registration is not provided because the assignment specifies predefined seed users.
 - Employees can access only their own requests.
 - Managers can access requests belonging only to their direct reports.
+- Both employees and managers can create and retrieve their own leave and WFH requests.
 
 **Reason:** These restrictions prevent unauthorized access and ensure that users can perform only the operations permitted by their roles.
 
@@ -319,6 +320,7 @@ The following rules and assumptions are implemented to maintain consistency, dat
 - Leave requests with PENDING or APPROVED status are considered active for overlap validation.
 - Two half-day requests for opposite halves of the same date are allowed.
 - A FULL_DAY request conflicts with another active leave request on the same date.
+- A FULL_DAY leave request cannot overlap with an active WFH request.
 - Invalid combinations of duration type, half-day selection, and hours are rejected.
 
 **Reason:** These rules ensure consistent leave calculations and prevent overlapping active requests while allowing employees to use different portions of the same working day.
@@ -328,8 +330,10 @@ The following rules and assumptions are implemented to maintain consistency, dat
 - WFH start and end dates are inclusive.
 - A WFH request can cover a maximum of two working days.
 - Saturdays and Sundays are excluded when calculating working days.
+- Public holidays are not separately excluded because a holiday calendar is not implemented.
 - Active WFH requests cannot overlap with other active WFH requests.
-- WFH requests cannot overlap with FULL_DAY leave requests.
+- WFH requests cannot overlap with active FULL_DAY leave requests.
+- Both leave creation and WFH creation validate the relevant overlap conditions.
 
 **Reason:** Limiting WFH duration and preventing overlapping requests simplifies approval management and avoids conflicting attendance records.
 
@@ -374,6 +378,8 @@ The project uses Pytest for automated API testing.
 
 Ensure the test database is created and configured correctly before running the tests.
 
+The automated test suite uses the separate `leavedesk_test` database to avoid modifying application data.
+
 Execute:
 
 ```bash
@@ -385,6 +391,7 @@ python -m pytest -v
 The automated tests cover the following areas:
 
 **Authentication**
+
 - Successful login.
 - Incorrect password.
 - Unknown email address.
@@ -393,17 +400,20 @@ The automated tests cover the following areas:
 - Tampered JWT token.
 
 **Leave Management**
+
 - Full-day leave creation.
 - Half-day leave creation.
 - Hour-based leave creation.
-- Invalid hour values.
+- Invalid hour values, including 0, 4, and 1.5.
 - Missing half-day selection.
 - Overlapping leave requests.
 - Opposite half-day requests on the same date.
 - Leave cancellation.
 - Invalid date inputs.
+- Prevention of full-day leave overlapping with an existing active WFH request.
 
 **Manager Operations**
+
 - Employee access restriction to manager endpoints.
 - Successful approval.
 - Successful rejection.
@@ -411,14 +421,16 @@ The automated tests cover the following areas:
 - Prevention of repeated approval or rejection.
 
 **Work From Home**
+
 - Successful WFH request creation.
 - Maximum working-day validation.
 - Invalid date ranges.
 - Overlapping WFH requests.
-- Conflict with full-day leave.
+- Prevention of WFH overlapping with full-day leave.
 - WFH cancellation.
 
 **CSV Reporting**
+
 - CSV header validation.
 - Report record generation.
 - Summary calculation.
@@ -432,10 +444,10 @@ The automated tests cover the following areas:
 The latest local test execution completed with:
 
 ```text
-35 passed, 2 warnings
+36 passed, 2 warnings
 ```
 
-All 35 automated tests passed.
+All 36 automated tests passed successfully.
 
 The two warnings were non-blocking dependency/API deprecation warnings and did not cause test failures.
 
@@ -502,7 +514,7 @@ The total development effort for this project was **33 hours**.
 
 ## 13. GitHub Repository
 
-**Repository:** https://github.com/7867Kannan/LeaveDesk
+**Repository:**  https://github.com/7867Kannan/LeaveDesk
 
 The repository contains the application source code, database migration files, automated tests, configuration example, dependency list, documentation, and sample CSV report.
 
