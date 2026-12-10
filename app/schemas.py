@@ -104,6 +104,7 @@ class LeaveResponse(BaseModel):
 # WORK-FROM-HOME SCHEMAS
 # ==================================================
 
+
 class WFHCreate(BaseModel):
     start_date: date
     end_date: date
@@ -117,16 +118,6 @@ class WFHCreate(BaseModel):
             raise ValueError(
                 "end_date cannot be before start_date"
             )
-
-        working_days = sum(
-            1
-            for day_number in range(
-                (self.end_date - self.start_date).days + 1
-            )
-            if (
-                self.start_date.replace(day=self.start_date.day)
-            )
-        )
 
         # Count Monday to Friday, inclusive
         working_days = sum(
@@ -145,7 +136,6 @@ class WFHCreate(BaseModel):
             )
 
         return self
-
 
 class WFHResponse(BaseModel):
     id: int

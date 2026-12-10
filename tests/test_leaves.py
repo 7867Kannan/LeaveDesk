@@ -1,9 +1,6 @@
-from datetime import date
-
-import pytest
-
 from app.models import User
 from app.security import hash_password
+import pytest
 
 
 def create_employee(db_session):
@@ -91,6 +88,42 @@ def test_create_half_day_leave(client, db_session):
     )
 
     assert response.status_code == 201
+
+
+def test_opposite_half_days_can_coexist(client, db_session):
+    create_employee(db_session)
+    token = get_employee_token(client)
+
+    headers = {"Authorization": f"Bearer {token}"}
+
+    first_response = client.post(
+        "/leaves",
+        headers=headers,
+        json={
+            "date": "2026-12-15",
+            "leave_type": "CASUAL",
+            "duration_type": "HALF_DAY",
+            "half": "FIRST_HALF",
+        },
+    )
+
+    assert first_response.status_code == 201
+
+    second_response = client.post(
+        "/leaves",
+        headers=headers,
+        json={
+            "date": "2026-12-15",
+            "leave_type": "SICK",
+            "duration_type": "HALF_DAY",
+            "half": "SECOND_HALF",
+        },
+    )
+
+    assert second_response.status_code == 201
+
+    assert first_response.json()["half"] == "FIRST_HALF"
+    assert second_response.json()["half"] == "SECOND_HALF"
 
 
 @pytest.mark.parametrize("hours", [0, 4, 1.5])
@@ -188,3 +221,31 @@ def test_cancel_pending_leave(client, db_session):
 
     assert cancel_response.status_code == 200
     assert cancel_response.json()["status"] == "CANCELLED"
+
+
+def test_invalid_date_range_returns_422(client, db_session):
+    employee = create_employee(db_session)
+
+    response = client.post(
+        "/auth/login",
+        json={
+            "email": employee.email,
+            "password": "Employee@123",
+        },
+    )
+
+    token = response.json()["access_token"]
+
+    response = client.get(
+        "/leaves/me",
+        headers={"Authorization": f"Bearer {token}"},
+        params={
+            "from_date": "2026-12-10",
+            "to_date": "2026-12-01",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "from_date cannot be later than to_date"
+    )

@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status as http_status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -60,7 +60,7 @@ def check_leave_overlap(
             or leave_data.duration_type == "FULL_DAY"
         ):
             raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
+                status_code=http_status.HTTP_409_CONFLICT,
                 detail="A full-day leave conflicts with this date"
             )
 
@@ -74,7 +74,7 @@ def check_leave_overlap(
 
         # Other combinations are treated as conflicts
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=http_status.HTTP_409_CONFLICT,
             detail="An active leave request already exists for this date"
         )
 
@@ -86,7 +86,7 @@ def check_leave_overlap(
 @router.post(
     "",
     response_model=LeaveResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=http_status.HTTP_201_CREATED
 )
 def create_leave(
     leave_data: LeaveCreate,
@@ -137,7 +137,7 @@ def get_my_leaves(
     # Validate date range
     if from_date and to_date and from_date > to_date:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=http_status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="from_date cannot be later than to_date"
         )
 
@@ -145,16 +145,19 @@ def get_my_leaves(
         LeaveRequest.user_id == current_user.id
     )
 
+    # Filter by request status
     if status:
         query = query.filter(
             LeaveRequest.status == status.upper()
         )
 
+    # Filter by starting date
     if from_date:
         query = query.filter(
             LeaveRequest.date >= from_date
         )
 
+    # Filter by ending date
     if to_date:
         query = query.filter(
             LeaveRequest.date <= to_date
@@ -184,14 +187,14 @@ def cancel_leave(
     # Request does not belong to this user
     if leave is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=http_status.HTTP_404_NOT_FOUND,
             detail="Leave request not found"
         )
 
     # Only pending requests can be cancelled
     if leave.status != "PENDING":
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=http_status.HTTP_409_CONFLICT,
             detail="Only pending leave requests can be cancelled"
         )
 

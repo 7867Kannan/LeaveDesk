@@ -1,7 +1,11 @@
 date,request_type,leave_type,duration_type,half,hours,days_counted,status,reason,decided_by,decided_at
+2026-12-07,LEAVE,CASUAL,FULL_DAY,,,1.00,APPROVED,Requesting leave to attend an important family function.,priya.manager@leavedesk.test,2026-12-10T21:51:54.545435+05:30
+2026-12-08,WFH,,,,,1.00,APPROVED,Requesting work from home due to scheduled home maintenance. I will remain available during regular working hours.,priya.manager@leavedesk.test,2026-12-10T21:53:27.092873+05:30
+2026-12-09,WFH,,,,,1.00,APPROVED,Requesting work from home due to scheduled home maintenance. I will remain available during regular working hours.,priya.manager@leavedesk.test,2026-12-10T21:53:27.092873+05:30
+2026-12-10,LEAVE,SICK,FULL_DAY,,,1.00,REJECTED,Unable to attend the office due to a health issue. Requesting sick leave for the day.,priya.manager@leavedesk.test,2026-12-10T21:54:55.062463+05:30
 
 Summary,Value
-Total APPROVED leave days,0.00
-Total APPROVED WFH days,0
+Total APPROVED leave days,1.00
+Total APPROVED WFH days,2
 PENDING requests,0
-REJECTED requests,0
+REJECTED requests,1

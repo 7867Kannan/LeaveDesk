@@ -1,390 +1,519 @@
-\# LeaveDesk – Leave and Work From Home Management API
+# LeaveDesk – Leave and Work From Home Management API
 
+## 1. Project Overview
 
+LeaveDesk is a REST API application developed using Python, FastAPI, and PostgreSQL to manage employee leave and Work From Home (WFH) requests.
 
-\## 1. Project Overview
+The application provides a centralized system where employees can submit leave and WFH requests, track their request status, and cancel pending requests. Managers can view requests submitted by their direct reports and approve or reject them.
 
+The application also provides JWT-based authentication, role-based access control, request validation, and CSV report generation.
 
+### Main Features
 
-LeaveDesk is a backend REST API developed using Python, FastAPI, and PostgreSQL. It manages employee leave requests, Work From Home (WFH) requests, manager approvals, authentication, and CSV reports.
+- User authentication using JWT.
+- Role-based access for employees and managers.
+- Password hashing using bcrypt.
+- Leave request creation and cancellation.
+- Work From Home request creation and cancellation.
+- Manager approval and rejection workflow.
+- Leave and WFH overlap validation.
+- Six-month leave and WFH CSV reporting.
+- Database connectivity health check.
+- Automated API testing using Pytest.
+- Request logging and error handling.
 
+---
 
+## 2. Technology Stack
 
-\## 2. Technology Stack
+| Technology | Purpose |
+|---|---|
+| Python 3.11+ | Backend programming language |
+| FastAPI | REST API development |
+| PostgreSQL | Relational database |
+| SQLAlchemy 2.x | Database ORM |
+| Pydantic | Request validation and data schemas |
+| JWT | Authentication and token management |
+| bcrypt | Password hashing |
+| Alembic | Database migrations |
+| Pytest | Automated testing |
+| Requests / HTTPX | HTTP communication and API testing |
 
+---
 
-
-\- Python 3.11+
-
-\- FastAPI
-
-\- PostgreSQL
-
-\- SQLAlchemy 2.x
-
-\- Pydantic
-
-\- JWT authentication
-
-\- bcrypt password hashing
-
-\- Alembic database migrations
-
-\- Pytest and FastAPI TestClient
-
-
-
-\## 3. Project Structure
-
-
+## 3. Project Structure
 
 ```text
-
 LeaveDesk/
-
-├── app/
-
-│   ├── routers/
-
-│   │   ├── auth.py
-
-│   │   ├── leaves.py
-
-│   │   ├── wfh.py
-
-│   │   ├── manager.py
-
-│   │   └── reports.py
-
-│   ├── config.py
-
-│   ├── database.py
-
-│   ├── dependencies.py
-
-│   ├── models.py
-
-│   ├── schemas.py
-
-│   ├── security.py
-
-│   └── main.py
-
-├── migrations/
-
-├── tests/
-
-├── logs/
-
-├── .env
-
-├── .gitignore
-
-├── alembic.ini
-
-├── requirements.txt
-
-├── seed.py
-
-└── README.md
-
+|
+|-- app/
+|   |-- routers/
+|   |   |-- auth.py
+|   |   |-- leaves.py
+|   |   |-- wfh.py
+|   |   |-- manager.py
+|   |   |-- reports.py
+|   |
+|   |-- config.py
+|   |-- database.py
+|   |-- dependencies.py
+|   |-- logging_config.py
+|   |-- middleware.py
+|   |-- models.py
+|   |-- schemas.py
+|   |-- security.py
+|   |-- main.py
+|
+|-- migrations/
+|-- tests/
+|-- logs/
+|
+|-- .env.example
+|-- .gitignore
+|-- alembic.ini
+|-- requirements.txt
+|-- seed.py
+|-- test_connection.py
+|-- sample_report.csv
+|-- README.md
 ```
 
+### Project Structure Explanation
 
+**app/**
 
-\## 4. Setup Instructions
+Contains the main application source code.
 
+- `routers/`: Contains separate API route modules for authentication, leave requests, WFH requests, manager operations, and reports.
+- `config.py`: Loads application configuration and environment variables.
+- `database.py`: Manages PostgreSQL database connections and SQLAlchemy sessions.
+- `dependencies.py`: Provides authentication and role-based authorization dependencies.
+- `logging_config.py`: Configures application logging.
+- `middleware.py`: Handles HTTP request and response logging.
+- `models.py`: Defines SQLAlchemy database models and relationships.
+- `schemas.py`: Defines Pydantic schemas for request validation and data structures.
+- `security.py`: Handles password hashing, password verification, and JWT operations.
+- `main.py`: Creates the FastAPI application and registers routers and middleware.
 
+**Other directories and files**
 
-\### Prerequisites
+- `migrations/`: Contains Alembic migration scripts used to create and update database tables.
+- `tests/`: Contains automated tests for authentication, leave requests, WFH requests, manager operations, and reports.
+- `logs/`: Stores application log files.
+- `.env.example`: Provides an example of the environment variables required to configure the application.
+- `.gitignore`: Specifies files and directories that should not be tracked by Git.
+- `alembic.ini`: Contains Alembic configuration.
+- `requirements.txt`: Lists the Python dependencies required to run the project.
+- `seed.py`: Creates the initial manager and employee accounts.
+- `test_connection.py`: Provides a manual PostgreSQL database connection test.
+- `sample_report.csv`: Contains a sample CSV report generated by the application.
+- `README.md`: Documents the project, setup instructions, API endpoints, and implementation decisions.
 
+---
 
+## 4. Prerequisites
 
-\- Python 3.11 or higher
+Ensure the following software is installed:
 
-\- PostgreSQL
+- Python 3.11 or later.
+- PostgreSQL.
+- Git.
+- pip (Python package installer).
 
-\- Git
+---
 
+## 5. Installation and Setup
 
-
-\### Clone the repository
-
-
+### Step 1: Clone the Repository
 
 ```bash
+git clone https://github.com/7867Kannan/LeaveDesk.git
+```
 
-git clone <repository-url>
+Navigate to the project directory:
 
+```bash
 cd LeaveDesk
-
 ```
 
+### Step 2: Create a Virtual Environment
 
-
-\### Create and activate a virtual environment
-
-
-
-Windows PowerShell:
-
-
-
-```powershell
-
+```bash
 python -m venv .venv
-
-.venv\\Scripts\\Activate.ps1
-
 ```
 
+Activate the virtual environment.
 
-
-\### Install dependencies
-
-
+**Windows PowerShell:**
 
 ```powershell
-
-pip install -r requirements.txt
-
+.venv\Scripts\Activate.ps1
 ```
 
+### Step 3: Install Dependencies
 
-
-\### Configure environment variables
-
-
-
-Create a `.env` file in the project root:
-
-
-
-```env
-
-DB\_USER=postgres
-
-DB\_PASSWORD=your\_password
-
-DB\_HOST=localhost
-
-DB\_PORT=5433
-
-DB\_NAME=leavedesk
-
-
-
-SECRET\_KEY=your\_secure\_secret\_key
-
-ALGORITHM=HS256
-
-ACCESS\_TOKEN\_EXPIRE\_MINUTES=60
-
+```bash
+python -m pip install -r requirements.txt
 ```
 
+### Step 4: Configure Environment Variables
 
-
-Use your own PostgreSQL credentials and a secure secret key. Do not commit `.env` to GitHub.
-
-
-
-\### Create the database
-
-
-
-Create a PostgreSQL database named `leavedesk`.
-
-
-
-\### Apply database migrations
-
-
+Create a `.env` file using the provided example:
 
 ```powershell
+Copy-Item .env.example .env
+```
 
+Update the database credentials and secret key in `.env` according to your local PostgreSQL configuration.
+
+The application uses environment variables for database configuration and JWT settings.
+
+**Important:** The `.env` file contains local credentials and should not be committed to GitHub.
+
+### Step 5: Create PostgreSQL Databases
+
+Create the following databases in PostgreSQL:
+
+- `leavedesk`
+- `leavedesk_test`
+
+The first database is used by the application. The second database is reserved for automated testing.
+
+Ensure the database credentials and port in `.env` match your PostgreSQL configuration.
+
+### Step 6: Apply Database Migrations
+
+Run:
+
+```bash
 alembic upgrade head
-
 ```
 
+This applies the Alembic migrations and creates the required database tables.
 
+### Step 7: Seed Initial Users
 
-\### Seed initial users
+Run:
 
-
-
-```powershell
-
+```bash
 python seed.py
-
 ```
 
+This creates the initial manager and employee accounts required for testing the application.
 
+### Step 8: Start the FastAPI Application
 
-\### Start the application
+Run:
 
-
-
-```powershell
-
+```bash
 uvicorn app.main:app --reload
-
 ```
 
+The application will be available at:
 
+```text
+http://127.0.0.1:8000
+```
 
-API documentation:
+Open the interactive Swagger API documentation:
 
-
-
+```text
 http://127.0.0.1:8000/docs
+```
 
+---
 
+## 6. Initial User Accounts
 
-\## 5. Seed Users
-
-
+The application includes three predefined users.
 
 | Name | Email | Role | Password |
-
 |---|---|---|---|
-
 | Priya Manager | priya.manager@leavedesk.test | Manager | Manager@123 |
-
 | Arjun Employee | arjun@leavedesk.test | Employee | Employee@123 |
-
 | Meera Employee | meera@leavedesk.test | Employee | Employee@123 |
 
+Both employees report directly to Priya Manager.
 
+These accounts are created using the seed script.
 
-These are development/test credentials. Change passwords before any production deployment.
+Passwords are stored as bcrypt hashes rather than plain-text passwords.
 
+---
 
+## 7. API Endpoints
 
-\## 6. Main API Features
+All endpoints are organized into separate routers based on their responsibilities.
 
+### 7.1 Health Check
 
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| GET | `/health` | Checks application status and database connectivity | Public |
 
-\### Authentication
+### 7.2 Authentication
 
-\- `POST /auth/login`
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| POST | `/auth/login` | Authenticates a user and returns an access token | Public |
+| GET | `/auth/me` | Returns the currently authenticated user's details | Required |
 
-\- `GET /auth/me`
+### 7.3 Leave Management
 
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| POST | `/leaves` | Creates a leave request | Employee |
+| GET | `/leaves/me` | Retrieves the authenticated employee's leave requests | Employee |
+| POST | `/leaves/{leave_id}/cancel` | Cancels an eligible pending leave request | Request owner |
 
+### 7.4 Work From Home Management
 
-\### Leave Management
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| POST | `/wfh` | Creates a WFH request | Employee |
+| GET | `/wfh/me` | Retrieves the authenticated employee's WFH requests | Employee |
+| POST | `/wfh/{wfh_id}/cancel` | Cancels an eligible pending WFH request | Request owner |
 
-\- `POST /leaves`
+### 7.5 Manager Operations
 
-\- `GET /leaves/me`
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| GET | `/manager/requests` | Retrieves requests from direct reports | Manager |
+| POST | `/manager/leaves/{leave_id}/approve` | Approves a leave request | Manager |
+| POST | `/manager/leaves/{leave_id}/reject` | Rejects a leave request | Manager |
+| POST | `/manager/wfh/{wfh_id}/approve` | Approves a WFH request | Manager |
+| POST | `/manager/wfh/{wfh_id}/reject` | Rejects a WFH request | Manager |
 
-\- `POST /leaves/{leave\_id}/cancel`
+### 7.6 Reports
 
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| GET | `/reports/leaves` | Generates a six-month leave and WFH report in CSV format | Required |
 
+The report provides employee-specific records and supports manager access to their direct reports.
 
-\### Work From Home
+---
 
-\- `POST /wfh`
+## 8. Business Rules and Design Assumptions
 
-\- `GET /wfh/me`
+The following rules and assumptions are implemented to maintain consistency, data integrity, and access control.
 
-\- `POST /wfh/{wfh\_id}/cancel`
+### 8.1 Authentication and Authorization
 
+- JWT is used for authentication.
+- Passwords are stored using bcrypt hashing.
+- JWT expiration is configurable through environment variables, with a default of 60 minutes.
+- Public user registration is not provided because the assignment specifies predefined seed users.
+- Employees can access only their own requests.
+- Managers can access requests belonging only to their direct reports.
 
+**Reason:** These restrictions prevent unauthorized access and ensure that users can perform only the operations permitted by their roles.
 
-\### Manager Operations
+### 8.2 Leave Management
 
-\- `GET /manager/requests`
+- FULL_DAY leave counts as 1 day.
+- HALF_DAY leave counts as 0.5 day.
+- Half-day requests require either FIRST_HALF or SECOND_HALF.
+- HOURS leave accepts only whole-number values from 1 to 3.
+- Eight working hours are treated as one leave day.
+- Leave requests with PENDING or APPROVED status are considered active for overlap validation.
+- Two half-day requests for opposite halves of the same date are allowed.
+- A FULL_DAY request conflicts with another active leave request on the same date.
+- Invalid combinations of duration type, half-day selection, and hours are rejected.
 
-\- `POST /manager/leaves/{leave\_id}/approve`
+**Reason:** These rules ensure consistent leave calculations and prevent overlapping active requests while allowing employees to use different portions of the same working day.
 
-\- `POST /manager/leaves/{leave\_id}/reject`
+### 8.3 Work From Home Management
 
-\- `POST /manager/wfh/{wfh\_id}/approve`
+- WFH start and end dates are inclusive.
+- A WFH request can cover a maximum of two working days.
+- Saturdays and Sundays are excluded when calculating working days.
+- Active WFH requests cannot overlap with other active WFH requests.
+- WFH requests cannot overlap with FULL_DAY leave requests.
 
-\- `POST /manager/wfh/{wfh\_id}/reject`
+**Reason:** Limiting WFH duration and preventing overlapping requests simplifies approval management and avoids conflicting attendance records.
 
+### 8.4 Manager Approval Workflow
 
+- Managers can review requests from their direct reports only.
+- Only PENDING requests can be approved or rejected.
+- Rejection requires a comment containing at least five characters.
+- Approval comments are optional.
+- The system records the decision maker, decision timestamp, and comment.
+- Repeated approval or rejection attempts are rejected.
 
-\### Reports
+**Reason:** These rules maintain an auditable approval process and prevent managers from modifying requests outside their reporting hierarchy.
 
-\- `GET /reports/leaves`
+### 8.5 CSV Reporting
 
+- The report covers the last six calendar months through the current date.
+- Report dates are calculated by the server.
+- Records are displayed in chronological order.
+- WFH requests generate one report row for each working day.
+- The report includes the required request details and approval information.
+- A summary section is included after the report records.
+- The summary includes approved leave days, approved WFH days, and pending/rejected request counts.
+- Empty reports are supported and return a valid CSV with zero summary values.
 
+**Reason:** Server-side date calculation ensures consistent reporting, while chronological records and summary values make the report easier to review.
 
-\## 7. Testing
+### 8.6 Database and Testing
 
+- PostgreSQL is used as the primary database.
+- SQLAlchemy is used for database operations.
+- Alembic manages database migrations.
+- A separate test database is used for automated tests.
 
+**Reason:** Separating the test database protects application data from unintended modifications during testing.
 
-Run the automated test suite:
+---
 
+## 9. Running Automated Tests
 
+The project uses Pytest for automated API testing.
 
-```powershell
+Ensure the test database is created and configured correctly before running the tests.
 
+Execute:
+
+```bash
 python -m pytest -v
-
 ```
 
+### Testing Coverage
 
+The automated tests cover the following areas:
 
-The current test suite contains 29 tests covering authentication, leave requests, WFH requests, manager permissions, approval workflows, and CSV reports.
+**Authentication**
+- Successful login.
+- Incorrect password.
+- Unknown email address.
+- Retrieving authenticated user details.
+- Expired JWT token.
+- Tampered JWT token.
 
+**Leave Management**
+- Full-day leave creation.
+- Half-day leave creation.
+- Hour-based leave creation.
+- Invalid hour values.
+- Missing half-day selection.
+- Overlapping leave requests.
+- Opposite half-day requests on the same date.
+- Leave cancellation.
+- Invalid date inputs.
 
+**Manager Operations**
+- Employee access restriction to manager endpoints.
+- Successful approval.
+- Successful rejection.
+- Cross-team access restriction.
+- Prevention of repeated approval or rejection.
 
-Latest test result: \*\*29 passed\*\*.
+**Work From Home**
+- Successful WFH request creation.
+- Maximum working-day validation.
+- Invalid date ranges.
+- Overlapping WFH requests.
+- Conflict with full-day leave.
+- WFH cancellation.
 
+**CSV Reporting**
+- CSV header validation.
+- Report record generation.
+- Summary calculation.
+- Six-month date-window validation.
+- Manager access to direct-report records.
+- Unauthorized access to other teams.
+- Empty report generation.
 
+### Latest Test Result
 
-\## 8. Design Decisions and Assumptions
+The latest local test execution completed with:
 
+```text
+35 passed, 2 warnings
+```
 
+All 35 automated tests passed.
 
-\- JWT bearer tokens are used for authenticated API access.
+The two warnings were non-blocking dependency/API deprecation warnings and did not cause test failures.
 
-\- Passwords are stored as bcrypt hashes.
+---
 
-\- Employees can access and manage only their own requests.
+## 10. Sample CSV Report
 
-\- Managers can manage requests belonging only to their direct reports.
+The repository includes `sample_report.csv`, which demonstrates the CSV report generated by the application.
 
-\- Full-day leave counts as 1 day; half-day leave counts as 0.5 day.
+The report contains the required columns:
 
-\- Hour-based leave accepts only whole hours from 1 to 3, with 8 hours treated as one working day.
+```text
+date,request_type,leave_type,duration_type,half,hours,days_counted,status,reason,decided_by,decided_at
+```
 
-\- WFH duration is limited to two working days.
+The sample demonstrates:
 
-\- Pending and approved requests are considered active for overlap validation.
+- Report records in chronological order.
+- Leave request information.
+- WFH records represented as individual working-day rows.
+- Approval status and decision information.
+- Summary calculations after the report records.
 
-\- CSV reports cover the previous six calendar months through the current date.
+The sample file represents a local report-generation run and is included to demonstrate the expected CSV structure and output format.
 
+---
 
+## 11. Possible Future Improvements
 
-\## 9. Possible Future Improvements
+The following improvements could be considered in future versions:
 
+1. **Refresh Token Support:** Introduce refresh tokens to improve authentication session management.
+2. **Pagination:** Add pagination to request-listing endpoints for better performance with larger datasets.
+3. **Email Notifications:** Notify employees when managers approve or reject their requests.
+4. **Enhanced Monitoring:** Introduce structured monitoring and centralized log management.
+5. **Database Constraints:** Add additional database-level constraints to strengthen data integrity.
+6. **Audit History:** Maintain a detailed history of request status changes.
+7. **Docker Support:** Containerize the application to simplify deployment and environment setup.
+8. **Service Layer:** Separate business logic from API route handlers to improve maintainability.
+9. **Improved API Documentation:** Add more detailed response examples and error documentation.
 
+These are optional improvements and are not required for the current assignment implementation.
 
-\- Add refresh-token support.
+---
 
-\- Add pagination for large request lists.
+## 12. Development Effort Breakdown
 
-\- Add automated email notifications.
+The total development effort for this project was **33 hours**.
 
-\- Add structured application monitoring.
+| Development Activity | Time Spent |
+|---|---:|
+| Requirement analysis and project planning | 4 hours |
+| Project setup and PostgreSQL configuration | 3 hours |
+| Database models and Alembic migrations | 3 hours |
+| Authentication and role-based authorization | 5 hours |
+| Leave and WFH request implementation | 5 hours |
+| Manager approval and rejection workflow | 3 hours |
+| CSV reporting implementation | 2 hours |
+| Automated testing, debugging, and validation | 5 hours |
+| Documentation and final repository preparation | 3 hours |
+| **Total** | **33 hours** |
 
-\- Add role-based audit history.
+---
 
-\- Add deployment using Docker.
+## 13. GitHub Repository
 
+**Repository:** https://github.com/7867Kannan/LeaveDesk
 
+The repository contains the application source code, database migration files, automated tests, configuration example, dependency list, documentation, and sample CSV report.
 
-\## 10. Development Effort
+---
 
+## 14. Final Notes
 
-
-Implementation and testing were divided into authentication, database models, leave management, WFH management, manager operations, reporting, and automated testing.
-
-
-
-The automated test suite currently passes all 29 tests.
-
+- Configure the local PostgreSQL credentials before running the application.
+- Create the required databases before applying migrations.
+- Run the seed script to create the predefined user accounts.
+- Use the Swagger documentation at `/docs` to explore and test the API endpoints.
+- Run the automated test suite using `python -m pytest -v`.
+- Never commit the `.env` file or expose database passwords and JWT secret keys.
+- The predefined credentials are intended for assignment evaluation and should be changed before any production deployment.

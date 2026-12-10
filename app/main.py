@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+from app.middleware import log_requests
 
 from app.database import get_db
 from app.routers import auth, leaves, wfh, manager, reports
@@ -15,6 +16,7 @@ app = FastAPI(
 
 
 # Register application routes
+app.middleware("http")(log_requests)
 app.include_router(auth.router)
 app.include_router(leaves.router)
 app.include_router(wfh.router)
