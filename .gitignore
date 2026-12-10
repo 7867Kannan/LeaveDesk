@@ -1,4 +1,4 @@
-@"
+@'
 .venv/
 .env
 __pycache__/
@@ -7,6 +7,6 @@ __pycache__/
 .mypy_cache/
 .idea/
 .vscode/
-"@ | Set-Content .gitignore
 *.db
 logs/*.log
+'@ | Set-Content .gitignore
