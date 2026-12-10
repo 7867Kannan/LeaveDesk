@@ -9,3 +9,4 @@ __pycache__/
 .vscode/
 "@ | Set-Content .gitignore
 *.db
+logs/*.log
