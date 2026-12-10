@@ -1,0 +1,17 @@
+2026-12-09 21:44:06,695 - INFO - Request: GET /health
+2026-12-09 21:44:06,698 - INFO - Response: 200
+2026-12-09 21:44:06,741 - INFO - Request: GET /favicon.ico
+2026-12-09 21:44:06,742 - INFO - Response: 404
+2026-12-09 21:44:27,572 - INFO - Request: GET /welcome
+2026-12-09 21:44:27,574 - INFO - Response: 200
+2026-12-09 21:44:53,041 - INFO - Request: GET /docs
+2026-12-09 21:44:53,042 - INFO - Response: 200
+2026-12-09 21:44:53,376 - INFO - Request: GET /openapi.json
+2026-12-09 21:44:53,379 - INFO - Response: 200
+2026-12-09 21:45:26,539 - INFO - Request: GET /openapi.json
+2026-12-09 21:45:26,540 - INFO - Response: 200
+2026-12-09 21:45:26,889 - INFO - Request: GET /openapi.json
+2026-12-09 21:45:26,891 - INFO - Response: 200
+2026-12-09 21:50:12,577 - INFO - LeaveDesk application started
+2026-12-09 21:50:38,968 - INFO - Request: GET /
+2026-12-09 21:50:38,971 - INFO - Response: 200
